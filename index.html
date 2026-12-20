@@ -144,8 +144,8 @@ const fresh=()=>({i:0,picks:[],orders:Q.map(q=>shuffle(q.o)),game:rid()});
 let S;
 
 // Supabase settings. Leave blank to turn tracking off.
-const SB_URL="";
-const SB_KEY="";
+const SB_URL="https://ajkdbiirfbjuccukcxqa.supabase.co";
+const SB_KEY="sb_publishable_lhycbsnMcJWq9igLuI6kSA_PKw_jtHU";
 const track=!!(SB_URL&&SB_KEY);
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(_){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}}};
 const rid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36);
@@ -154,7 +154,7 @@ if(!player){player=rid();store.set("ithink-player",player)}
 function send(round,points){
   if(!track)return;
   fetch(SB_URL.replace(/\/$/,"")+"/rest/v1/picks",{method:"POST",keepalive:true,
-    headers:{"apikey":SB_KEY,"Authorization":"Bearer "+SB_KEY,"Content-Type":"application/json","Prefer":"return=minimal"},
+    headers:{"apikey":SB_KEY,"Content-Type":"application/json","Prefer":"return=minimal"},
     body:JSON.stringify({player,game:S.game,round,points})}).catch(()=>{});
 }
 const total=()=>S.picks.reduce((t,p,k)=>t+Q[k].o[p][1],0);
