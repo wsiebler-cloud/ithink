@@ -3,219 +3,417 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>iThink Daily Question</title>
-<meta name="description" content="A daily thinking game. An AI gives a confident answer. Can you spot what it missed?">
-<meta property="og:title" content="iThink: spot what the AI missed">
-<meta property="og:description" content="10 rounds. One confident AI answer each. Find the flaw.">
+<title>iThink Daily</title>
+<meta name="description" content="One a day. An AI gives confident advice. Tap the line where it goes wrong.">
+<meta property="og:title" content="iThink: catch the AI out">
+<meta property="og:description" content="One a day. Tap the line where the AI goes wrong. Three tries.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@800&family=Instrument+Sans:wght@400;600&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#120d0b);--ink:light-dark(#111,#f4efe9);--soft:light-dark(#5b5753,#b5aca4);--line:light-dark(#e4e0dc,#2c2522);--red:#ff4a1c;--card:light-dark(#f6f3f0,#1c1512)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#120d0b);--ink:light-dark(#111,#f4efe9);--soft:light-dark(#6b6560,#a89f97);--line:light-dark(#e4e0dc,#2c2522);--red:#ff4a1c;--card:light-dark(#f6f3f0,#1c1512);--ok:light-dark(#2b2b2b,#d8d2cc)}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+body{background:var(--bg);color:var(--ink);font:17px/1.5 "Instrument Sans",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 h1,h2,.big{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;font-weight:800;line-height:1.05;margin:0}
-button{font:inherit;color:inherit;cursor:pointer}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0}
 button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
-.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
-.wrap{max-width:760px;margin:0 auto}
+.wrap{max-width:540px;margin:0 auto;padding:0 18px}
+
+/* top bar */
+header{border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;height:58px}
+header h1{font-size:34px;letter-spacing:-.5px}
+header h1 b{color:var(--red)}
+header .num{font-size:14px;color:var(--soft);margin-left:8px;font-family:"Instrument Sans",sans-serif;font-weight:600}
+.icons{display:flex;gap:6px}
+.icons button{width:40px;height:40px;display:grid;place-items:center;border-radius:50%;font-weight:600;font-size:18px}
+.icons button:hover{background:var(--card)}
+
+/* puzzle */
+main .wrap{display:grid;gap:18px;padding-top:22px;padding-bottom:40px}
+.title{font-size:clamp(30px,8vw,40px)}
+.setup{margin:0;color:var(--soft)}
+.setup b{color:var(--ink);font-weight:600}
+.bubble{background:var(--card);border-radius:18px 18px 18px 4px;padding:18px 20px 14px;font-size:19px;line-height:1.6;position:relative}
+.who{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--soft);margin-bottom:8px;gap:10px}
+.conf{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.meter{width:70px;height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.meter i{display:block;height:100%;width:98%;background:var(--red);transition:width .9s cubic-bezier(.3,1.4,.5,1)}
+.chunk{display:inline;text-align:left;border-radius:4px;padding:1px 2px;margin:0 -2px;background-image:linear-gradient(var(--soft),var(--soft));background-size:100% 1px;background-repeat:no-repeat;background-position:0 100%;transition:background-color .15s,color .15s}
+.chunk:hover:not(:disabled){background-color:light-dark(#ffe1d7,#3a1d14)}
+.chunk:disabled{cursor:default}
+.chunk.miss{color:var(--soft);text-decoration:line-through;text-decoration-color:var(--soft);background-image:none}
+.chunk.hit{background:var(--red);color:#fff;animation:pop .45s ease-out}
+.chunk.shown{background:var(--ink);color:var(--bg)}
+.over .chunk:not(.hit):not(.miss):not(.shown){background-image:none}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.08) rotate(-1deg)}100%{transform:scale(1)}}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.bubble.shake{animation:shake .3s}
+.stamp{position:absolute;right:14px;bottom:-18px;background:var(--red);color:#fff;font-family:"Sofia Sans Condensed",sans-serif;font-weight:800;font-size:22px;padding:4px 12px;transform:rotate(-6deg) scale(0);transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+.won .stamp{transform:rotate(-6deg) scale(1)}
+
+.status{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:28px}
+.prompt{font-weight:600;margin:0}
+.tries{display:flex;gap:6px}
+.tries i{width:14px;height:14px;border-radius:50%;border:2px solid var(--ink)}
+.tries i.used{background:var(--line);border-color:var(--line)}
+.tries i.win{background:var(--red);border-color:var(--red)}
+.fb{margin:0;padding:12px 16px;border-left:4px solid var(--ink);background:var(--card);animation:in .25s ease-out}
+.clue{margin:0;padding:12px 16px;border-left:4px solid var(--red);background:var(--card);animation:in .25s ease-out}
+.clue span,.fb span{display:block;font-size:13px;color:var(--soft)}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* result */
+.result{display:grid;gap:14px;border-top:4px solid var(--red);padding-top:22px;margin-top:8px;animation:in .35s ease-out}
+.verdict{font-size:clamp(34px,9vw,46px)}
+.why{margin:0}
+.steal{background:var(--ink);color:var(--bg);padding:16px 18px;margin:0}
+.steal span{display:block;font-size:13px;opacity:.7}
+.steal b{font-size:21px;font-family:"Sofia Sans Condensed",sans-serif;font-weight:800;letter-spacing:.2px}
+.row2{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{min-height:50px;padding:12px 26px;font-weight:600;border:2px solid var(--ink);border-radius:999px}
+.btn.main{background:var(--red);border-color:var(--red);color:#fff}
+.next{font-size:14px;color:var(--soft)}
+.next b{font-family:"Sofia Sans Condensed",sans-serif;font-size:22px;color:var(--ink);display:block;font-variant-numeric:tabular-nums}
+.toast{position:fixed;left:50%;top:70px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:8px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
+.toast.on{opacity:1}
+.note{font-size:13px;color:var(--soft);margin:0}
+
+/* modals */
+dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:min(460px,92vw);border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+.mod{padding:24px 24px 26px;display:grid;gap:14px;position:relative}
+.mod h2{font-size:32px}
+.mod p{margin:0}
+.x{position:absolute;right:12px;top:10px;width:36px;height:36px;font-size:22px}
+.how li{margin-bottom:6px}
+.how{margin:0;padding-left:20px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}
+.stats b{display:block;font-family:"Sofia Sans Condensed",sans-serif;font-size:34px;line-height:1}
+.stats small{font-size:12px;color:var(--soft)}
+.dist{display:grid;gap:6px}
+.bar{display:grid;grid-template-columns:5.5em 1fr;gap:8px;align-items:center;font-size:14px}
+.bar i{display:block;background:var(--line);color:var(--ink);font-style:normal;font-weight:600;text-align:right;padding:2px 8px;min-width:28px}
+.bar i.me{background:var(--red);color:#fff}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
-<style>
-header{background:var(--red);color:#fff}
-header .wrap{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
-header h1{font-size:clamp(36px,7vw,52px)}
-header p{margin:4px 0 0;font-size:15px;opacity:.92}
-.meta{display:flex;gap:20px;align-items:flex-end}
-.meta div{text-align:right}
-.meta .big{font-size:32px;display:block}
-.meta small{font-size:13px;opacity:.9}
-.track{display:flex;gap:4px;margin-top:16px}
-.track i{flex:1;height:8px;background:rgba(255,255,255,.35)}
-.track i.s3{background:#fff}.track i.s1{background:rgba(255,255,255,.7)}.track i.now{background:#111}
-</style>
-<header class="band">
+<header>
   <div class="wrap">
-    <div>
-      <h1>iThink</h1>
-      <p>Spot what the AI missed.</p>
-    </div>
-    <div class="meta">
-      <div><span class="big" id="round">1/10</span><small>Round</small></div>
-      <div><span class="big" id="score">0</span><small>Points</small></div>
+    <h1>i<b>Think</b><span class="num" id="num"></span></h1>
+    <div class="icons">
+      <button id="helpBtn" aria-label="How to play">?</button>
+      <button id="statsBtn" aria-label="Your stats">▮▮</button>
     </div>
   </div>
-  <div class="wrap"><div class="track" id="track"></div></div>
 </header>
 
-<style>
-main .wrap{display:grid;gap:20px}
-.tag{font-size:14px;color:var(--soft)}
-.tag b{color:var(--ink)}
-main h2{font-size:clamp(32px,6vw,46px)}
-.setup{font-size:17px;margin:0}
-.bubble{background:var(--ink);color:var(--bg);padding:20px 22px;font-size:18px;line-height:1.5;position:relative}
-.bubble span{display:block;font-size:13px;opacity:.7;margin-bottom:6px}
-.bubble::after{content:"";position:absolute;left:28px;bottom:-14px;border:14px solid transparent;border-top-color:var(--ink);border-bottom:0}
-.ask{font-weight:600;margin:10px 0 0}
-.opts{display:grid;gap:10px}
-.opt{display:flex;gap:14px;align-items:flex-start;text-align:left;width:100%;min-height:56px;padding:14px 16px;background:var(--card);border:2px solid transparent;font-size:17px;line-height:1.4}
-.opt:hover:not(:disabled){border-color:var(--ink)}
-.opt:disabled{cursor:default}
-.opt .pts{flex:none;margin-left:auto;font-family:"Sofia Sans Condensed",sans-serif;font-weight:800;font-size:22px;line-height:1;visibility:hidden}
-.done .opt .pts{visibility:visible}
-.done .opt{opacity:.55}
-.done .opt.p3{opacity:1;border-color:var(--red)}
-.done .opt.p3 .pts{color:var(--red)}
-.done .opt.picked{opacity:1;border-color:var(--ink)}
-.done .opt.picked.p3{border-color:var(--red)}
-.reveal{display:none;border-top:4px solid var(--red);padding-top:18px;gap:12px}
-.done .reveal{display:grid}
-.verdict{font-size:clamp(28px,5vw,38px)}
-.why{margin:0;font-size:17px}
-.nobody{background:var(--card);padding:16px 18px;margin:0}
-.nobody span{display:block;font-size:13px;color:var(--soft)}
-.nobody b{font-size:20px}
-.next{justify-self:start;background:var(--red);color:#fff;border:0;min-height:48px;padding:12px 28px;font-weight:600;font-size:17px}
-.note{font-size:13px;color:var(--soft);margin:0}
-</style>
-<main class="band">
+<main>
   <div class="wrap" id="game">
-    <div class="tag" id="trains"></div>
-    <h2 id="title"></h2>
+    <h2 class="title" id="title"></h2>
     <p class="setup" id="setup"></p>
-    <div class="bubble"><span>The AI's answer</span><div id="ai"></div></div>
-    <p class="ask">What's the biggest problem with this answer?</p>
-    <div class="opts" id="opts"></div>
-    <div class="reveal">
-      <div class="verdict big" id="verdict"></div>
-      <p class="why" id="why"></p>
-      <p class="nobody"><span>The question nobody asked</span><b id="nobody"></b></p>
-      <button class="next" id="next">Next round</button>
+    <div class="bubble" id="bubble">
+      <div class="who"><span>The AI says</span><span class="conf">Confidence <span class="meter"><i id="meter"></i></span> <span id="confNum">98%</span></span></div>
+      <div id="ai"></div>
+      <div class="stamp">CAUGHT</div>
     </div>
-    <p class="note">Playtest build: all 10 rounds in one sitting. Best critique 3 points, a smaller real point 1, a miss 0. <span id="privacy">Your answers are saved anonymously to help improve the game.</span></p>
+    <div class="status">
+      <p class="prompt" id="prompt">Tap the line where it goes wrong.</p>
+      <div class="tries" id="tries" aria-label="Tries left"></div>
+    </div>
+    <div id="notes" style="display:grid;gap:10px"></div>
+    <div id="result"></div>
   </div>
-
-  <div class="wrap" id="end" hidden></div>
 </main>
 
+<div class="toast" id="toast"></div>
 
-<style>
-#end{gap:22px}
-#end:not([hidden]){display:grid}
-.total{font-size:clamp(64px,14vw,120px);color:var(--red)}
-.total small{font-size:.35em;color:var(--ink)}
-.grade{font-size:clamp(26px,5vw,36px)}
-.rows{display:grid;gap:6px}
-.row{display:grid;grid-template-columns:2em minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
-.row .n{color:var(--soft)}
-.row .q small{display:block;color:var(--soft);font-size:13px}
-.row .p{font-family:"Sofia Sans Condensed",sans-serif;font-weight:800;font-size:22px}
-.row .p.s3{color:var(--red)}
-.btns{display:flex;gap:10px;flex-wrap:wrap}
-.btns button{min-height:48px;padding:12px 24px;font-weight:600;font-size:17px;border:2px solid var(--ink);background:none}
-.btns button.main{background:var(--red);border-color:var(--red);color:#fff}
-.share{background:var(--card);padding:16px;white-space:pre-wrap;font-size:15px;margin:0}
-</style>
+<dialog id="help"><div class="mod">
+  <button class="x" data-close aria-label="Close">×</button>
+  <h2>How to play</h2>
+  <p>Every day an AI gives someone some very confident advice. Somewhere in it, the thinking breaks.</p>
+  <ul class="how">
+    <li><b>Tap the line</b> where it goes wrong.</li>
+    <li>You get <b>3 tries</b>. Miss once and you get a clue.</li>
+    <li>Catch it, keep your streak, and steal a question for your own thinking.</li>
+  </ul>
+  <p class="note">New puzzle every day at midnight. About two minutes.</p>
+  <button class="btn main" data-close>Let's go</button>
+</div></dialog>
+
+<dialog id="statsDlg"><div class="mod" id="statsBody"></div></dialog>
 
 <script>
 {
-const Q=[
-{t:"The survey says",tr:"What am I not seeing?",s:"A café owner asks AI whether to drop her breakfast menu. She surveyed customers in the café at 2pm on a weekday.",ai:"73% of your customers say they rarely order breakfast. It's a low-demand line. Cut it and put the effort into lunch.",o:[["73% isn't a big enough majority to justify cutting a whole menu.",0],["She asked at 2pm. Her breakfast customers weren't there.",3],["The AI should have suggested trimming the breakfast menu rather than cutting it outright.",1],["Lunch might turn out to be unprofitable as well.",0]],w:"The survey only heard from people who were already there at lunchtime, so it was always going to say breakfast doesn't matter.",n:"Who didn't get asked?"},
-{t:"The confident citation",tr:"How do I know this is true?",s:"A consultant asks AI for a statistic to open a pitch deck about AI adoption.",ai:"According to a 2024 Harvard Business Review study, companies that adopt AI see an average productivity gain of 40%.",o:[["Open the actual study before it goes on a slide. AI invents sources.",3],["40% is in line with most of what's been reported, so it's safe to use.",0],["HBR is a business magazine, not a peer-reviewed journal, so the figure carries less weight.",1],["Round it to \"nearly half\" so it lands harder with the audience.",0]],w:"A named source and a precise number make an answer feel checked. They're also exactly what AI makes up. If you can't open the study, you don't have a statistic.",n:"Could I show someone where this came from?"},
-{t:"Twice the complaints",tr:"What else could be true?",s:"Complaints to an online homewares shop doubled this quarter. The owner asks AI what's going wrong.",ai:"Doubling complaints point to slipping product quality or service. Review your suppliers and retrain your staff.",o:[["Retraining staff is expensive and slow for a shop this size, so start with suppliers.",0],["The owner should reply to every complaint personally to rebuild trust.",0],["Find out which products the complaints are about before changing anything.",1],["Sales may have doubled too. Check the complaint rate, not the count.",3]],w:"The AI jumped to the most obvious cause. If sales doubled, or the shop just added a \"report a problem\" button, nothing may be wrong at all.",n:"Complaints per what?"},
-{t:"The squat rack queue",tr:"What question is nobody asking?",s:"Gym members complain that the squat rack queue is too long at 6pm. The owner asks AI for a fix.",ai:"Buy two more squat racks. At around $2,000 each, that's a cheap fix for your most common complaint.",o:[["Check there's enough floor space before ordering anything.",1],["Commercial racks often cost well over $2,000 once you add plates and flooring.",0],["Ask why everyone comes at 6pm. Spreading the crowd might cost nothing.",3],["Survey members first to confirm how widespread the complaint really is.",1]],w:"The AI answered \"how do we fit more people in at 6pm?\" Bookable slots or cheaper off-peak memberships might fix it for free.",n:"Is the problem the racks, or the clock?"},
-{t:"The bread bin",tr:"What could this become?",s:"A bakery throws out about 40 unsold loaves every day. The owner asks AI how to cut the waste.",ai:"Bake 40 fewer loaves a day. Use last month's sales to forecast demand more accurately.",o:[["Accurate forecasting is hard for a small business with unpredictable foot traffic.",0],["Baking less risks selling out early and sending customers elsewhere.",1],["Switch to a cheaper flour so the leftover loaves cost less to throw out.",0],["Leftover bread could be a product, not rubbish.",3]],w:"Cutting production fixes the waste but shrinks the business. A \"yesterday's loaf\" discount, croutons, bread pudding or a deal with a local brewery could turn a cost into a new line.",n:"What if the waste is a product?"},
-{t:"The polished candidate",tr:"What am I assuming?",s:"A small agency asks AI to rank three candidates for a senior copywriter role, using their CVs and cover letters.",ai:"Candidate B is the strongest: 12 years' experience, the most polished cover letter and an impressive vocabulary.",o:[["It assumes the writing is theirs. Test them live.",3],["The AI should weight references more heavily than anything on paper.",1],["Twelve years' experience probably means a salary the agency can't afford.",0],["Vocabulary matters less than clarity for a copywriter, so it's the wrong measure.",0]],w:"A writing sample used to prove writing skill. Now it may only prove access to a chatbot. The assumption hides inside \"most polished\".",n:"What does this evidence prove now?"},
-{t:"The 4-hour rule",tr:"What am I not seeing?",s:"A manager asks AI how to speed up her support team's response times.",ai:"Set a target: every ticket closed within 4 hours. Put each person's numbers on a team dashboard. What gets measured gets managed.",o:[["Four hours is too ambitious for complex technical tickets.",0],["A public dashboard of individual numbers could feel like surveillance and hurt morale.",1],["People will close tickets to hit the number, fixed or not.",3],["The AI didn't ask about the team's budget or headcount before answering.",0]],w:"Once a number becomes the goal, people chase the number. Customers get faster replies, worse help, and open the same ticket twice.",n:"How would someone hit this target without doing the job?"},
-{t:"The fast-selling suburb",tr:"What am I assuming?",s:"A real estate agency asks AI where to put next year's ad budget.",ai:"Your listings in Hillside sell three times faster than anywhere else. Concentrate your ad spend there.",o:[["Advertising in Hillside might simply be cheaper, which would skew the comparison.",0],["Hillside may sell fast without the ads.",3],["Three times faster could be a fluke from a handful of unusual sales.",1],["Competitors are probably already advertising heavily in Hillside.",0]],w:"The AI assumed the ads are why Hillside works. Ad money does the most good where it changes the outcome, which may be the slow suburbs.",n:"Would this have happened without us?"},
-{t:"The Etsy rocket",tr:"What would change my mind?",s:"Someone's Etsy shop sold 4 items in October, 9 in November and 19 in December. They ask AI whether to quit their job.",ai:"Your sales are doubling every month. At this rate you'll sell over 300 items a month by April, enough to replace your income.",o:[["One of those months was December. Pick the January number that means \"not yet\".",3],["Etsy fees and postage will eat a bigger share of the profit than they expect.",1],["They should talk it through with their partner before making a decision this big.",0],["Doubling is actually conservative for a shop that's found its audience.",0]],w:"Three months isn't a trend, and a Christmas spike looks like a rocket. Choosing the number that would change your mind before you see it stops you explaining away a bad January.",n:"What result would make me wait?"},
-{t:"The cheerful review",tr:"What would change my mind?",s:"Someone pastes their business plan into an AI and writes: \"I'm really excited about this, I think it's my best idea yet. What do you think?\"",ai:"This is a strong plan with a clear vision, and your passion really comes through! One suggestion: add a timeline.",o:[["One suggestion is too few. A useful review should give at least five.",1],["Saying you're excited invites flattery. Ask it to argue against the plan.",3],["A timeline matters less than a budget at this stage, so the suggestion is wrong.",0],["AI can't judge a business plan, so the review shouldn't count for anything.",0]],w:"AI tends to mirror the mood it's given. The useful question isn't \"is this good?\" but \"how would this fail?\"",n:"What would have to be true for this to fail?"}
+// ---- Puzzles: c = the AI's lines, k = the line where it breaks, f = what a wrong tap says back.
+const P=[
+{t:"The breakfast survey",s:"Jo asks AI whether to drop her café's breakfast menu. <b>She surveyed customers at 2pm on a Tuesday.</b>",
+ c:["Great idea to ask your customers first.","Your survey shows 73% rarely order breakfast.","That's a clear majority.","Focused menus usually do better.","Cut breakfast and back lunch."],k:1,
+ f:["Fair. Asking customers is smart.",null,"It's a majority, sure. But a majority of whom?","Generally true. Not the problem.","That follows, if the survey's right. Is it?"],
+ clue:"Who's in a café at 2pm?",w:"Jo surveyed the lunch crowd. Of course they skip breakfast. Her breakfast regulars weren't there to ask.",q:"Who didn't get asked?"},
+{t:"The killer stat",s:"Sam asks AI for a big number to open his pitch deck about AI at work.",
+ c:["Opening with one striking number is a strong move.","Here's a good one:","A 2024 Harvard study found AI makes staff 40% more productive.","Put it on slide one in big type.","Then show how you deliver that gain."],k:2,
+ f:["True. Decks land better with a hook.","Just a lead-in. Keep looking.",null,"Good design advice, if the number's real.","Sensible structure. The problem's earlier."],
+ clue:"Could Sam actually find this study?",w:"A famous name plus a precise number feels checked. It's also exactly what AI makes up. No link, no stat.",q:"Can I open the source?"},
+{t:"The squat rack queue",s:"Members of Dan's gym say the queue for the squat racks <b>at 6pm</b> is too long. He asks AI for a fix.",
+ c:["This is your most common complaint.","Long queues drive members away.","The problem is you don't have enough racks.","Two more cost about $4,000.","That's cheap for keeping members happy."],k:2,
+ f:["That's what members said. Fair.","True enough.",null,"Price aside, is buying racks even the right fix?","Cheap compared to what? Look earlier."],
+ clue:"What are the racks doing at 2pm?",w:"The racks sit empty most of the day. The problem is everyone turning up at once. Bookable slots or an off-peak deal could fix it for free.",q:"Is it the racks, or the clock?"},
+{t:"The bread bin",s:"Mia's bakery bins about 40 unsold loaves every day. She asks AI how to stop the waste.",
+ c:["40 loaves a day is a lot of waste.","Waste is money you've already spent.","Unsold bread has no value.","So bake 40 fewer loaves a day.","Use last month's sales to plan."],k:2,
+ f:["It is. Agreed.","True.",null,"That follows, if the bread's worthless. Is it?","Sensible. The flaw's earlier."],
+ clue:"What could day-old bread become?",w:"Day-old bread is croutons, bread pudding, a half-price shelf, a deal with the brewery next door. Baking less just shrinks the business.",q:"What if the waste is a product?"},
+{t:"Twice the complaints",s:"Complaints to Priya's online homewares shop doubled over the Christmas quarter. She asks AI what's wrong.",
+ c:["Complaints doubled in three months.","That's a clear sign your quality is slipping.","Customers rarely complain for no reason.","Review your suppliers first.","Then retrain your staff."],k:1,
+ f:["That's just her data, restated.",null,"Mostly true. Not the leap.","That follows, if quality slipped. Did it?","Same again. Check the premise."],
+ clue:"What else might have doubled at Christmas?",w:"If sales doubled too, the complaint rate hasn't moved. Nothing may be wrong at all.",q:"Complaints per what?"},
+{t:"The polished candidate",s:"A small agency asks AI to pick the best of three copywriters, using their CVs and cover letters.",
+ c:["Candidate B has 12 years' experience.","Their cover letter is the most polished.","That proves they're the strongest writer.","Experience plus skill makes B the safe pick.","Interview B first."],k:2,
+ f:["That's on the CV. Fine.","It may well be. So what does that prove?",null,"That follows, if the skill is proven.","Reasonable. The problem's earlier."],
+ clue:"Who else could have written that letter?",w:"A polished letter used to prove writing skill. Now it might only prove access to a chatbot. Test them live.",q:"What does this evidence prove now?"},
+{t:"The Etsy rocket",s:"Leo's Etsy shop sold <b>4 items in October, 9 in November and 19 in December</b>. He asks AI if he should quit his job.",
+ c:["Your sales are roughly doubling each month.","That's real momentum.","Keep it up and you'll sell 300 a month by April.","That's enough to replace your salary.","Give notice in the new year."],k:2,
+ f:["4, 9, 19. Yep, that's the data.","It's something. Keep looking.",null,"Maybe, if April happens. Look earlier.","That follows, if the forecast holds."],
+ clue:"What happens every December?",w:"Three months isn't a trend, and one of them was Christmas. Wait for January's number before you quit anything.",q:"What result would make me wait?"},
+{t:"The fast-selling suburb",s:"A real estate agency asks AI where to spend next year's ad budget.",
+ c:["Hillside listings sell three times faster than anywhere else.","That's your strongest market.","Your ads are clearly working there.","So put most of the budget into Hillside.","Back your winners."],k:2,
+ f:["That's their data. Fine.","Arguably true. Keep going.",null,"That follows, if the ads caused it.","Nice slogan. The leap's earlier."],
+ clue:"Would Hillside sell fast with no ads at all?",w:"Hillside may sell itself. Ad money does the most good where it changes the result, which might be the slow suburbs.",q:"Would this have happened without us?"},
+{t:"The 4-hour rule",s:"Kate asks AI how to speed up her support team's replies.",
+ c:["Speed matters to customers.","Set a target: every ticket closed within 4 hours.","Show each person's numbers on a team dashboard.","Faster closing means happier customers.","What gets measured gets managed."],k:3,
+ f:["It does.","A target's fine. What happens once people chase it?","Could hurt morale, but there's a bigger problem.",null,"Catchy. Not where it breaks."],
+ clue:"How would you hit 4 hours without fixing anything?",w:"People chase the number. Tickets get closed unfixed, customers open them again, and the dashboard looks great.",q:"How could someone hit this target without doing the job?"},
+{t:"The cheerful review",s:"Ana pastes her business plan into an AI and writes: <b>\"I'm SO excited, I think this is my best idea ever! Thoughts?\"</b>",
+ c:["Love the energy!","This is a strong plan with a clear vision.","Your passion really comes through.","One small suggestion: add a timeline.","You're ready to go!"],k:1,
+ f:["Friendly. Harmless.",null,"Probably true. Just not useful.","Fine advice. Suspiciously light, though.","That follows from the praise. Is the praise earned?"],
+ clue:"What did Ana tell it before she asked?",w:"AI mirrors the mood it's given. Tell it you're excited and you get applause. Ask \"how would this fail?\" instead.",q:"How would this fail?"},
+{t:"The dropout founders",s:"Tom asks AI whether he should drop out of uni to start a business.",
+ c:["Starting young has real advantages.","Plenty of famous founders dropped out, like Gates and Zuckerberg.","So dropping out is a proven path to success.","You'll have more time to build.","Talk it over with your family first."],k:2,
+ f:["Fair. Energy and fewer commitments help.","True, they did. So what does that prove?",null,"More hours, sure. Not the flaw.","Good advice. The problem's earlier."],
+ clue:"How many dropouts didn't become famous?",w:"You only hear about the dropouts who made it. The thousands who didn't never get a magazine cover.",q:"Who am I not hearing from?"},
+{t:"The average client",s:"Lisa runs a hair salon. She asks AI how to design a loyalty program.",
+ c:["Your average client spends $60 a visit.","So design the program around a $60 client.","Give a reward every fifth visit.","Loyalty programs lift repeat visits.","Promote it at the counter."],k:1,
+ f:["That's her data. Fine.",null,"Reasonable mechanic. The flaw's earlier.","Generally true.","Sensible. Look earlier."],
+ clue:"What if nobody actually spends $60?",w:"Half her clients might be $25 trims and half $95 colours. An average can describe nobody. Design for the real groups.",q:"What's hiding inside the average?"},
+{t:"The coffee closers",s:"A sales manager notices his best reps all drink a lot of coffee. He asks AI what to make of it.",
+ c:["Your top five reps average four coffees a day.","Your bottom five average one.","Caffeine is clearly boosting their sales.","Put a good coffee machine in the office.","It's a cheap experiment."],k:2,
+ f:["That's his data.","Also his data.",null,"That follows, if coffee causes sales. Does it?","Cheap, yes. The leap's earlier."],
+ clue:"Who drinks more coffee: busy people or quiet ones?",w:"The best reps make more calls and work longer days, so they drink more coffee. The sales may be causing the coffee, not the other way round.",q:"Could it run the other way?"},
+{t:"The half-built app",s:"Raj has spent $30,000 building an app nobody is downloading. He asks AI whether to keep going.",
+ c:["Building an app is hard. Well done getting this far.","Slow downloads early on are common.","You've already put $30,000 in.","Stopping now would waste all of it.","Spend another $10,000 on marketing."],k:3,
+ f:["Kind, and true.","True. Plenty of apps start slow.","That's a fact. It's what comes next that matters.",null,"That follows, if the $30k is a reason. Should it be?"],
+ clue:"Does Raj get the $30,000 back either way?",w:"The $30,000 is gone whether he stops or not. The only question is whether the next $10,000 is a good bet on its own.",q:"If I were starting today, would I spend this?"},
+{t:"The lavender scone",s:"Nina trials a new lavender scone at her bakery. She asks AI whether to put it on the menu for good.",
+ c:["You trialled it last Saturday.","All 6 people who tried it loved it.","A 100% approval rate means it's a guaranteed hit.","Lavender is popular right now.","Add it to the menu."],k:2,
+ f:["That's what happened.","That's her data. Fine, as far as it goes.",null,"Maybe. Not the flaw.","That follows, if it's a sure thing. Is it?"],
+ clue:"100% of how many?",w:"Six people is a chat, not a verdict. And anyone who chooses a lavender scone already likes lavender.",q:"How many, and who?"},
+{t:"The 50% jump",s:"Ben's newsletter went from 2 sign-ups a week to 3 after he changed the headline. He asks AI what to do next.",
+ c:["Sign-ups went from 2 a week to 3.","That's a 50% increase.","The new headline is a big winner.","Use the same style everywhere.","Keep testing new ideas."],k:2,
+ f:["That's his data.","Correct maths. What does it hide?",null,"That follows, if the headline worked. Did it?","Always good advice."],
+ clue:"Is one extra person a big deal?",w:"50% sounds huge. It's one person. That could be luck, his mum, or a quiet Tuesday. Wait a lot more weeks.",q:"What's the actual number?"},
+{t:"The worst month",s:"Carla's café had its worst month ever in July. In August she hired a consultant and sales bounced back. She asks AI if the consultant was worth it.",
+ c:["July was your worst month on record.","You hired a consultant in August.","August sales were back to normal.","So the consultant turned things around.","Keep them on for the year."],k:3,
+ f:["That's what happened.","Also what happened.","That's her data. Fine.",null,"That follows, if the consultant caused it."],
+ clue:"What usually comes after a record bad month?",w:"A record low is usually followed by a more normal month, with or without help. August might have bounced back anyway.",q:"What would have happened if I'd done nothing?"},
+{t:"Match them or close",s:"A bike shop is losing customers to a big online store. The owner asks AI what to do.",
+ c:["Online stores often undercut small shops.","Plenty of customers shop on price.","You have two choices: match their prices or close.","Matching prices will hurt your margins.","Run the numbers before you decide."],k:2,
+ f:["True.","Many do. Not the flaw.",null,"True, it would.","Always sensible."],
+ clue:"What can a local shop do that a website can't?",w:"There's a third door: repairs, bike fits, group rides, same-day fixes. Things a website can't do and people happily pay for.",q:"What options did nobody list?"},
+{t:"The Einstein quote",s:"Maddie asks AI for a famous quote to end her conference talk on creativity.",
+ c:["A great quote makes a strong ending.","Einstein once said, \"Creativity is intelligence having fun.\"","It's short, so it's easy to remember.","Pause before you say it.","Then thank the audience."],k:1,
+ f:["True.",null,"True. Short quotes stick.","Good delivery tip.","Polite. Not the problem."],
+ clue:"Did Einstein actually say it?",w:"There's no record of Einstein saying it. Famous names get stuck on nice quotes all the time, and AI repeats them with total confidence.",q:"Who actually said this?"},
+{t:"The one quote",s:"Josh got one quote of $18,000 to refit his shop. He asks AI whether it's fair.",
+ c:["Your quote is $18,000.","The builder came recommended.","Recommended builders charge fair prices.","So this quote is fair.","Ask for a payment schedule."],k:2,
+ f:["That's the fact.","Good sign. Not the flaw.",null,"That follows, if the line before is true. Is it?","Smart either way."],
+ clue:"Fair compared to what?",w:"A recommendation says they do good work, not that they're cheap. With one quote there's nothing to compare. Get two more.",q:"Compared to what?"},
+{t:"The 4-day week",s:"Ellie is sure a 4-day week will work at her design studio. She asks AI to find evidence that it will.",
+ c:["Here's what the research shows:","Several trials found staff were happier.","Many companies kept the 4-day week after trying it.","So it will work at your studio.","Start with a 3-month trial."],k:3,
+ f:["Just a lead-in.","Some did. Not the flaw.","Some did. What about the ones that didn't?",null,"Sensible. The problem's earlier."],
+ clue:"What did Ellie ask it to find?",w:"She asked for evidence it works, so that's all she got. A studio of 6 isn't a company of 600. Ask where it failed, and why.",q:"What's the best case against this?"},
+{t:"The two-week course",s:"Grace asks AI how long it'll take to make her first online course.",
+ c:["Courses usually have 6 to 10 videos.","Each video takes about a day, start to finish.","So you'll be done in two weeks.","Launch on the 1st of next month.","Build a waitlist while you work."],k:1,
+ f:["Fair enough.",null,"That follows, if a day per video is right. Is it?","That follows from the forecast. Look earlier.","Always smart."],
+ clue:"How long do first attempts usually take?",w:"First-timers forget the scripting, retakes, editing and tech gremlins. Ask people who've done it, then double what they say.",q:"How long did it take people like me?"},
+{t:"The viral post",s:"Max's LinkedIn post got 50,000 views, his best ever. He asks AI what it means for his consulting business.",
+ c:["50,000 views is a lot for LinkedIn.","People clearly liked the topic.","So it's great for your business.","Post more like it.","Reply to every comment."],k:2,
+ f:["It is.","Fair, they did.",null,"That follows, if views bring clients. Do they?","Good habit."],
+ clue:"How many of those viewers could hire him?",w:"Views aren't clients. 50,000 students and job seekers are worth less than 50 views from the right buyers. Did anyone get in touch?",q:"Is this the number that pays me?"},
+{t:"The new uniforms",s:"A restaurant got new uniforms in March. Tips went up 15% in April. The owner asks AI why.",
+ c:["Tips rose 15% after the new uniforms.","Customers notice how staff look.","Sharp uniforms make staff look professional.","So the uniforms lifted tips.","Consider new menus too."],k:3,
+ f:["That's the data.","True, they do.","Plausible.",null,"That follows, if the uniforms did it."],
+ clue:"What else happens in April?",w:"Easter, school holidays, a new chef, better weather. April might lift tips every year. Check last April first.",q:"What else changed at the same time?"},
+{t:"Fine. Go ahead.",s:"Zoe pastes a client's email into AI. The whole email reads: <b>\"Fine. Go ahead.\"</b> She asks how the client feels.",
+ c:["The email is very short.","Short replies can mean someone is busy.","This client is clearly annoyed with you.","Send an apology.","Offer a discount to smooth things over."],k:2,
+ f:["True.","True. Or happy. Or on their phone.",null,"That follows, if they're annoyed. Are they?","Same again. Check the premise."],
+ clue:"Could the AI actually know that?",w:"Three words can't tell anyone how someone feels. The AI guessed and said it like a fact. Just ask the client.",q:"Is this a fact or a guess?"},
+{t:"The jam empire",s:"Hannah sold 50 jars of jam at one weekend market. She asks AI about selling through shops.",
+ c:["50 jars in a weekend is a great result.","People clearly love your jam.","Shops reach far more people than markets.","So you'll sell far more through shops.","Get a wholesale price list ready."],k:3,
+ f:["It is.","Fair. They bought it.","True.",null,"Sensible either way."],
+ clue:"Who sells the jam when it's on a shop shelf?",w:"At the market, Hannah is the sales pitch: tastings, chat, her story. On a shelf the jar sits next to 40 others, and the shop takes half the price.",q:"What made it work, and does that come with me?"},
+{t:"The record month",s:"Mark's food truck had record sales in December. He asks AI whether it was his best month.",
+ c:["December sales were your highest ever.","You worked every weekend and two public holidays.","Record sales means your best month.","Celebrate with your team.","Book the same events next year."],k:2,
+ f:["That's his data.","True, he did.",null,"Nice idea. Not the flaw.","That follows, if it was the best. Was it?"],
+ clue:"What did December cost him?",w:"Public holiday wages, event fees and extra stock can eat a record month. Sales aren't profit.",q:"What's left after costs?"},
+{t:"Bloom & Co",s:"Ruby asks AI whether the name \"Bloom & Co\" is free to use for her new florist.",
+ c:["Bloom & Co is a lovely name.","It's short and easy to remember.","It's available, so you can use it.","Grab the matching Instagram handle.","Get a logo made."],k:2,
+ f:["It is.","True.",null,"That follows, if it's free. Is it?","Same again. Check the premise."],
+ clue:"Can the AI actually check that?",w:"The AI didn't search any business name or trademark register. It guessed. Check the official registers yourself before you print a single card.",q:"How would it know?"},
+{t:"The happy team",s:"Steve asked each of his 8 staff, one on one, whether they're happy at work. All said yes. He asks AI what that means.",
+ c:["Checking in with staff is good leadership.","You asked all 8 of them.","Every one said they're happy.","So your team is genuinely happy.","Keep doing what you're doing."],k:3,
+ f:["It is.","That's what happened.","That's what they said. Why might they say it?",null,"That follows, if they meant it."],
+ clue:"Would you tell your boss, to their face, that you're not?",w:"Few people tell the boss to their face that they're unhappy. Try an anonymous survey, or notice who's quietly updating their LinkedIn.",q:"Could they say no safely?"},
+{t:"The ready-made opinion",s:"Before a board meeting, Olivia pastes in a proposal and asks AI: <b>\"What should I think about this?\"</b>",
+ c:["The proposal is well structured.","The budget looks reasonable.","You should vote for it.","Raise one question about timing.","That'll show you've read it."],k:2,
+ f:["Maybe. Fair enough.","Possibly. Not the main problem.",null,"Fine question. The problem's earlier.","Ha. Has she, though? Look earlier."],
+ clue:"Whose vote is it?",w:"It's her vote and her name on it. Ask the AI for the strongest case for and against, then make up her own mind.",q:"Who's doing my thinking?"}
 ];
 
+const LAUNCH=new Date(2026,11,20); // puzzle #1 = 20 Dec 2026, player's local time
+const TRIES=3;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const shuffle=a=>{const b=a.map((_,i)=>i);for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b};
-const fresh=()=>({i:0,picks:[],orders:Q.map(q=>shuffle(q.o)),game:rid()});
-let S;
-
-// Supabase settings. Leave blank to turn tracking off.
-const SB_URL="https://ajkdbiirfbjuccukcxqa.supabase.co";
-const SB_KEY="sb_publishable_lhycbsnMcJWq9igLuI6kSA_PKw_jtHU";
-const track=!!(SB_URL&&SB_KEY);
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(_){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}}};
 const rid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36);
-let player=store.get("ithink-player");
-if(!player){player=rid();store.set("ithink-player",player)}
-function send(round,points){
+
+const midnight=d=>new Date(d.getFullYear(),d.getMonth(),d.getDate());
+const todayNum=()=>Math.floor((midnight(new Date())-LAUNCH)/864e5)+1;
+const params=new URLSearchParams(location.search);
+const preview=params.has("day"); // ?day=N plays puzzle N without touching stats
+const N=preview?Math.max(1,parseInt(params.get("day"))||1):Math.max(1,todayNum());
+const Z=P[(N-1)%P.length];
+
+// ---- Tracking (only on the live site, never in previews)
+const SB_URL="https://ajkdbiirfbjuccukcxqa.supabase.co";
+const SB_KEY="sb_publishable_lhycbsnMcJWq9igLuI6kSA_PKw_jtHU";
+const track=!!(SB_URL&&SB_KEY)&&!preview&&/github\.io$/.test(location.hostname);
+let player=store.get("ithink-player");if(!player){player=rid();store.set("ithink-player",player)}
+function send(points){
   if(!track)return;
-  fetch(SB_URL.replace(/\/$/,"")+"/rest/v1/picks",{method:"POST",keepalive:true,
+  fetch(SB_URL+"/rest/v1/picks",{method:"POST",keepalive:true,
     headers:{"apikey":SB_KEY,"Content-Type":"application/json","Prefer":"return=minimal"},
-    body:JSON.stringify({player,game:S.game,round,points})}).catch(()=>{});
-}
-const total=()=>S.picks.reduce((t,p,k)=>t+Q[k].o[p][1],0);
-
-function drawTrack(){
-  $("track").innerHTML=Q.map((q,k)=>{const p=S.picks[k];const c=p==null?(k===S.i?"now":""):"s"+q.o[p][1];return `<i class="${c}"></i>`}).join("");
-  $("score").textContent=total();
+    body:JSON.stringify({player,game:"daily-"+N,round:N,points})}).catch(()=>{});
 }
 
-function drawRound(){
-  const q=Q[S.i],done=S.picks[S.i]!=null,g=$("game");
-  g.classList.toggle("done",done);
-  $("round").textContent=`${S.i+1}/10`;
-  $("trains").innerHTML=`Round ${S.i+1} · Trains: <b>${esc(q.tr)}</b>`;
-  $("title").textContent=q.t;
-  $("setup").textContent=q.s;
-  $("ai").textContent=q.ai;
-  $("opts").innerHTML=S.orders[S.i].map(k=>{const [txt,p]=q.o[k];const cls=`opt p${p}${done&&S.picks[S.i]===k?" picked":""}`;return `<button class="${cls}" data-k="${k}" ${done?"disabled":""}><span>${esc(txt)}</span><span class="pts">${p}</span></button>`}).join("");
-  if(done){
-    const p=q.o[S.picks[S.i]][1];
-    $("verdict").textContent=p===3?"Spot on. 3 points.":p===1?"Half right. 1 point.":"Missed it. 0 points.";
-    $("why").textContent=q.w;
-    $("nobody").textContent=q.n;
-    $("next").textContent=S.i===Q.length-1?"See my score":"Next round";
-  }
-  drawTrack();
+// ---- State: one record per puzzle number
+const H=store.get("ithink-daily")||{};
+const S=preview?{taps:[]}:(H[N]||(H[N]={taps:[]}));
+const save=()=>{if(!preview)store.set("ithink-daily",H)};
+const won=()=>S.taps.includes(Z.k);
+const over=()=>won()||S.taps.length>=TRIES;
+
+function stats(){
+  const nums=Object.keys(H).map(Number).filter(n=>{const r=H[n];return r.taps.includes(P[(n-1)%P.length].k)||r.taps.length>=TRIES}).sort((a,b)=>a-b);
+  const win=n=>H[n].taps.includes(P[(n-1)%P.length].k);
+  const dist=[0,0,0,0];
+  nums.forEach(n=>{dist[win(n)?H[n].taps.length-1:3]++});
+  let best=0,run=0,prev=null;
+  nums.forEach(n=>{if(win(n)){run=(prev===n-1&&run)?run+1:1;best=Math.max(best,run)}else run=0;prev=n});
+  let cur=0;const last=nums[nums.length-1];
+  if(last!=null&&last>=todayNum()-1){for(let n=last;H[n]&&nums.includes(n)&&win(n);n--)cur++}
+  return {played:nums.length,wins:nums.filter(win).length,cur,best,dist};
+}
+
+function render(){
+  $("num").textContent=`#${N}${preview?" preview":""}`;
+  $("title").textContent=Z.t;
+  $("setup").innerHTML=Z.s;
+  const done=over(),w=won();
+  $("game").classList.toggle("over",done);
+  $("bubble").classList.toggle("won",w);
+  $("ai").innerHTML=Z.c.map((c,i)=>{
+    let cls="chunk";
+    if(S.taps.includes(i))cls+=i===Z.k?" hit":" miss";
+    else if(done&&i===Z.k)cls+=" shown";
+    return `<button class="${cls}" data-i="${i}" ${done||S.taps.includes(i)?"disabled":""}>${esc(c)}</button>`;
+  }).join(" ");
+  const conf=w?3:98;
+  $("meter").style.width=conf+"%";$("confNum").textContent=conf+"%";
+  $("tries").innerHTML=Array.from({length:TRIES},(_,i)=>`<i class="${i<S.taps.length?(S.taps[i]===Z.k?"win":"used"):""}"></i>`).join("");
+  $("prompt").textContent=done?(w?"Got it.":"Out of tries."):S.taps.length?`${TRIES-S.taps.length} ${TRIES-S.taps.length===1?"try":"tries"} left. Where does it break?`:"Tap the line where it goes wrong.";
+
+  // latest wrong-tap reply + clue
+  const misses=S.taps.filter(i=>i!==Z.k);
+  let notes="";
+  if(misses.length&&!done){const m=misses[misses.length-1];notes+=`<p class="fb"><span>That line?</span>${esc(Z.f[m])}</p>`}
+  if(misses.length&&!w)notes+=`<p class="clue"><span>Clue</span>${esc(Z.clue)}</p>`;
+  $("notes").innerHTML=notes;
+
+  $("result").innerHTML=done?resultHTML(w):"";
+  if(done)wireResult();
+}
+
+const verdicts=["First try. Sharp.","Caught it in two.","Caught it. Just."];
+function resultHTML(w){
+  return `<div class="result">
+    <div class="verdict big">${w?verdicts[S.taps.length-1]:"It got away today."}</div>
+    <p class="why">${esc(Z.w)}</p>
+    <p class="steal"><span>Steal this question for your own thinking</span><b>${esc(Z.q)}</b></p>
+    <div class="row2"><button class="btn main" id="share">Share</button><button class="btn" id="seeStats">Stats</button></div>
+    ${preview?`<p class="note">Preview mode: stats aren't saved. <a href="?day=${N+1}">Next puzzle →</a></p>`:`<p class="next">Next AI in <b id="cd">--:--:--</b></p>`}
+  </div>`;
 }
 
 function shareText(){
-  const sq=S.picks.map((p,k)=>({3:"🟥",1:"🟧",0:"⬜"})[Q[k].o[p][1]]).join("");
-  return `iThink · ${total()}/30\n${sq}\nSpot what the AI missed.`;
+  const sq=S.taps.map(i=>i===Z.k?"🟥":"⬜").join("");
+  const line=won()?`caught the AI in ${S.taps.length}/${TRIES}`:`the AI got away (X/${TRIES})`;
+  return `iThink #${N}: ${line}\n${sq}\n${location.origin}${location.pathname}`;
 }
 
-function drawEnd(){
-  $("game").hidden=true;const e=$("end");e.hidden=false;
-  const t=total();
-  const best=Math.max(t,+store.get("ithink-best")||0);store.set("ithink-best",best);
-  const grade=t>=26?"You'd catch the AI out most days.":t>=18?"Sharp, with a few blind spots.":"The AI got past you more than it should.";
-  e.innerHTML=`<div class="total big">${t}<small> / 30</small></div>
-  <div class="grade big">${grade}</div>
-  ${best>t?`<p class="note">Your best on this device: ${best}/30</p>`:""}
-  <pre class="share" id="sharebox">${esc(shareText())}</pre>
-  <div class="btns"><button class="main" id="copy">Copy result</button><button id="again">Play again</button></div>
-  <div class="rows">${Q.map((q,k)=>{const p=q.o[S.picks[k]][1];return `<div class="row"><span class="n">${k+1}</span><span class="q">${esc(q.t)}<small>${esc(q.n)}</small></span><span class="p s${p}">${p}</span></div>`}).join("")}</div>`;
-  $("round").textContent="Done";drawTrack();
-  $("copy").onclick=async ev=>{try{await navigator.clipboard.writeText(shareText());ev.target.textContent="Copied"}catch(_){ev.target.textContent="Select the text above to copy"}};
-  $("again").onclick=()=>{S=fresh();store.set("ithink-state",S);$("end").hidden=true;$("game").hidden=false;render();window.scrollTo(0,0)};
+function wireResult(){
+  $("share").onclick=async()=>{
+    const text=shareText();
+    try{if(navigator.share&&matchMedia("(pointer:coarse)").matches){await navigator.share({text});return}}catch(_){return}
+    try{await navigator.clipboard.writeText(text);toast("Copied. Go show off.")}catch(_){toast("Couldn't copy")}
+  };
+  $("seeStats").onclick=openStats;
+  tick();
 }
 
-function render(){S.i>=Q.length?drawEnd():drawRound()}
+let timer;
+function tick(){
+  clearTimeout(timer);const el=$("cd");if(!el)return;
+  const now=new Date(),next=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1);
+  const s=Math.max(0,Math.floor((next-now)/1000));
+  if(s===0&&!preview){location.reload();return}
+  el.textContent=[s/3600,s%3600/60,s%60].map(x=>String(Math.floor(x)).padStart(2,"0")).join(":");
+  timer=setTimeout(tick,1000);
+}
 
-$("opts").addEventListener("click",ev=>{
-  const b=ev.target.closest(".opt");if(!b||S.picks[S.i]!=null)return;
-  S.picks[S.i]=+b.dataset.k;send(S.i+1,Q[S.i].o[S.picks[S.i]][1]);store.set("ithink-state",S);render();
+function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("on");setTimeout(()=>t.classList.remove("on"),1800)}
+
+function openStats(){
+  const st=stats(),max=Math.max(1,...st.dist);
+  const mine=over()&&!preview?(won()?S.taps.length-1:3):-1;
+  const labels=["1st try","2nd try","3rd try","Got away"];
+  $("statsBody").innerHTML=`<button class="x" data-close aria-label="Close">×</button>
+  <h2>Your stats</h2>
+  <div class="stats">
+    <div><b>${st.played}</b><small>Played</small></div>
+    <div><b>${st.played?Math.round(100*st.wins/st.played):0}</b><small>Caught %</small></div>
+    <div><b>${st.cur}</b><small>Streak</small></div>
+    <div><b>${st.best}</b><small>Best streak</small></div>
+  </div>
+  <div class="dist">${st.dist.map((d,i)=>`<div class="bar"><span>${labels[i]}</span><i class="${i===mine?"me":""}" style="width:${Math.max(8,100*d/max)}%">${d}</i></div>`).join("")}</div>`;
+  $("statsDlg").showModal();
+}
+
+$("ai").addEventListener("click",ev=>{
+  const b=ev.target.closest(".chunk");if(!b||b.disabled||over())return;
+  const i=+b.dataset.i;S.taps.push(i);save();
+  if(i!==Z.k){const bub=$("bubble");bub.classList.remove("shake");void bub.offsetWidth;bub.classList.add("shake")}
+  render();
+  if(over()){send(won()?TRIES+1-S.taps.length:0);if(!preview)setTimeout(openStats,won()?1600:900)}
 });
-$("next").addEventListener("click",()=>{S.i++;store.set("ithink-state",S);render();window.scrollTo(0,0)});
+document.addEventListener("click",ev=>{if(ev.target.closest("[data-close]"))ev.target.closest("dialog").close()});
+document.querySelectorAll("dialog").forEach(d=>d.addEventListener("click",ev=>{if(ev.target===d)d.close()}));
+$("helpBtn").onclick=()=>$("help").showModal();
+$("statsBtn").onclick=openStats;
 
-const saved=store.get("ithink-state");
-S=saved&&Array.isArray(saved.orders)&&saved.orders.length===Q.length&&saved.game?saved:fresh();
-if(!track)$("privacy").hidden=true;
 render();
+if(!store.get("ithink-seen-help")){store.set("ithink-seen-help",1);$("help").showModal()}
 }
 </script>
 </body>
