@@ -104,13 +104,6 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 #everyone:not([hidden]){display:grid;gap:8px;padding:16px;background:var(--card)}
 .evhead{margin:0;font-size:14px;color:var(--soft)}
 .evhead b{color:var(--ink)}
-.sub{display:grid;gap:8px;padding-top:16px;border-top:1px solid var(--line)}
-.sub label{font-weight:600}
-.subrow{display:flex;gap:8px}
-.sub input{flex:1;min-height:50px;padding:0 16px;font:inherit;color:inherit;background:var(--card);border:2px solid var(--line);border-radius:999px}
-.sub input:focus{outline:none;border-color:var(--ink)}
-.sub small{font-size:13px;color:var(--soft)}
-.subdone{margin:0;padding-top:16px;border-top:1px solid var(--line);font-weight:600}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -334,20 +327,6 @@ async function everyone(){
   }catch(_){}
 }
 
-// Email sign-ups go to the subscribers table (insert only).
-async function subscribe(ev){
-  ev.preventDefault();
-  const f=ev.target,email=f.email.value.trim(),btn=f.querySelector("button");
-  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){toast("That email doesn't look right");return}
-  if(!track){toast("Preview: not sent");return}
-  btn.disabled=true;btn.textContent="…";
-  try{
-    const r=await sb("subscribers",{email,player});
-    if(r.ok||r.status===409){store.set("ithink-subscribed",1);f.outerHTML=`<p class="subdone">You're in. See you tomorrow.</p>`;return}
-    throw 0;
-  }catch(_){btn.disabled=false;btn.textContent="Remind me";toast("Couldn't save that. Try again?")}
-}
-
 // ---- State: one record per puzzle number
 const HKEY="ithink-daily-"+LAUNCH_DATE;
 const H=store.get(HKEY)||{};
@@ -405,13 +384,7 @@ function resultHTML(w){
     <p class="steal"><span>Steal this question for your own thinking</span><b>${esc(Z.q)}</b></p>
     <div class="row2"><button class="btn main" id="share">Share</button><button class="btn" id="seeStats">Stats</button></div>
     <div id="everyone" hidden></div>
-    ${preview?`<p class="note">Preview mode: stats aren't saved. <a href="?day=${N+1}">Next puzzle →</a></p>`:`<p class="next">Next AI in <b id="cd">--:--:--</b></p>`}
-    ${store.get("ithink-subscribed")?"":`<form class="sub" id="subForm" novalidate>
-      <label for="em">Want a nudge when the next AI drops?</label>
-      <div class="subrow"><input id="em" name="email" type="email" autocomplete="email" placeholder="you@example.com" required><button class="btn main">Remind me</button></div>
-      <small>One email a day, nothing else. Unsubscribe anytime.</small>
-    </form>`}
-  </div>`;
+    ${preview?`<p class="note">Preview mode: stats aren't saved. <a href="?day=${N+1}">Next puzzle →</a></p>`:`<p class="next">Next AI in <b id="cd">--:--:--</b></p>`}  </div>`;
 }
 
 function shareText(){
@@ -427,7 +400,6 @@ function wireResult(){
     try{await navigator.clipboard.writeText(text);toast("Copied. Go show off.")}catch(_){toast("Couldn't copy")}
   };
   $("seeStats").onclick=openStats;
-  const sf=$("subForm");if(sf)sf.onsubmit=subscribe;
   tick();
 }
 
