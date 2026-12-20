@@ -4,9 +4,12 @@ One puzzle a day. An AI gives confident advice and the player taps the line wher
 
 Everything is in `index.html`.
 
-- **Puzzles** are the `P` array at the top of the script. `c` holds the AI's lines, `k` is the index of the line where it breaks, and `f` holds the reply shown for each wrong tap. Puzzle #1 is 20 Dec 2026 (`LAUNCH`). After the last puzzle the list starts again from the top, so add new ones to the end.
+- **Launch day**: set `LAUNCH_DATE` near the top of the script. Everyone gets puzzle #1 that day, and changing it starts everyone (stats, streaks, tracking) fresh.
+- **Puzzles** are the `P` array at the top of the script. `c` holds the AI's lines, `k` is the index of the line where it breaks, and `f` holds the reply shown for each wrong tap. Puzzle #1 is on `LAUNCH_DATE`. After the last puzzle the list starts again from the top, so add new ones to the end.
 - **Preview** any puzzle without affecting your stats: `?day=5`.
-- **Tracking** sends one row per finished puzzle to Supabase (`picks` table), and only from the live github.io site. `game` = `daily-N`, `round` = N, `points` = 3 (caught first try), 2, 1, or 0 (got away). Rows from the old 10-round version have other `game` values and are filtered out below.
+- **Tracking** sends one row per finished puzzle to Supabase (`picks` table), and only from the live github.io site. `game` = `daily-<LAUNCH_DATE>-N`, `round` = N, `points` = 3 (caught first try), 2, 1, or 0 (got away). Rows from the old 10-round version have other `game` values and are filtered out below. To see only the current launch, change `'daily-%'` to e.g. `'daily-2027-01-05-%'`.
+- **Everyone today** after each game comes from the `puzzle_stats` function (counts only, shown once a puzzle has 5+ plays).
+- **Email sign-ups** go to the `subscribers` table (insert only). Export them from Supabase → Table Editor. Sending the daily email needs a mail tool; it isn't built in.
 
 ## Reading the results
 
