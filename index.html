@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>iThink Daily Question</title>
+<meta name="description" content="A daily thinking game. An AI gives a confident answer. Can you spot what it missed?">
+<meta property="og:title" content="iThink: spot what the AI missed">
+<meta property="og:description" content="10 rounds. One confident AI answer each. Find the flaw.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@800&family=Instrument+Sans:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#120d0b);--ink:light-dark(#111,#f4efe9);--soft:light-dark(#5b5753,#b5aca4);--line:light-dark(#e4e0dc,#2c2522);--red:#ff4a1c;--card:light-dark(#f6f3f0,#1c1512)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;font-weight:800;line-height:1.05;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:760px;margin:0 auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--red);color:#fff}
+header .wrap{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+header h1{font-size:clamp(36px,7vw,52px)}
+header p{margin:4px 0 0;font-size:15px;opacity:.92}
+.meta{display:flex;gap:20px;align-items:flex-end}
+.meta div{text-align:right}
+.meta .big{font-size:32px;display:block}
+.meta small{font-size:13px;opacity:.9}
+.track{display:flex;gap:4px;margin-top:16px}
+.track i{flex:1;height:8px;background:rgba(255,255,255,.35)}
+.track i.s3{background:#fff}.track i.s1{background:rgba(255,255,255,.7)}.track i.now{background:#111}
+</style>
+<header class="band">
+  <div class="wrap">
+    <div>
+      <h1>iThink</h1>
+      <p>Spot what the AI missed.</p>
+    </div>
+    <div class="meta">
+      <div><span class="big" id="round">1/10</span><small>Round</small></div>
+      <div><span class="big" id="score">0</span><small>Points</small></div>
+    </div>
+  </div>
+  <div class="wrap"><div class="track" id="track"></div></div>
+</header>
+
+<style>
+main .wrap{display:grid;gap:20px}
+.tag{font-size:14px;color:var(--soft)}
+.tag b{color:var(--ink)}
+main h2{font-size:clamp(32px,6vw,46px)}
+.setup{font-size:17px;margin:0}
+.bubble{background:var(--ink);color:var(--bg);padding:20px 22px;font-size:18px;line-height:1.5;position:relative}
+.bubble span{display:block;font-size:13px;opacity:.7;margin-bottom:6px}
+.bubble::after{content:"";position:absolute;left:28px;bottom:-14px;border:14px solid transparent;border-top-color:var(--ink);border-bottom:0}
+.ask{font-weight:600;margin:10px 0 0}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:14px;align-items:flex-start;text-align:left;width:100%;min-height:56px;padding:14px 16px;background:var(--card);border:2px solid transparent;font-size:17px;line-height:1.4}
+.opt:hover:not(:disabled){border-color:var(--ink)}
+.opt:disabled{cursor:default}
+.opt .pts{flex:none;margin-left:auto;font-family:"Sofia Sans Condensed",sans-serif;font-weight:800;font-size:22px;line-height:1;visibility:hidden}
+.done .opt .pts{visibility:visible}
+.done .opt{opacity:.55}
+.done .opt.p3{opacity:1;border-color:var(--red)}
+.done .opt.p3 .pts{color:var(--red)}
+.done .opt.picked{opacity:1;border-color:var(--ink)}
+.done .opt.picked.p3{border-color:var(--red)}
+.reveal{display:none;border-top:4px solid var(--red);padding-top:18px;gap:12px}
+.done .reveal{display:grid}
+.verdict{font-size:clamp(28px,5vw,38px)}
+.why{margin:0;font-size:17px}
+.nobody{background:var(--card);padding:16px 18px;margin:0}
+.nobody span{display:block;font-size:13px;color:var(--soft)}
+.nobody b{font-size:20px}
+.next{justify-self:start;background:var(--red);color:#fff;border:0;min-height:48px;padding:12px 28px;font-weight:600;font-size:17px}
+.note{font-size:13px;color:var(--soft);margin:0}
+</style>
+<main class="band">
+  <div class="wrap" id="game">
+    <div class="tag" id="trains"></div>
+    <h2 id="title"></h2>
+    <p class="setup" id="setup"></p>
+    <div class="bubble"><span>The AI's answer</span><div id="ai"></div></div>
+    <p class="ask">What's the biggest problem with this answer?</p>
+    <div class="opts" id="opts"></div>
+    <div class="reveal">
+      <div class="verdict big" id="verdict"></div>
+      <p class="why" id="why"></p>
+      <p class="nobody"><span>The question nobody asked</span><b id="nobody"></b></p>
+      <button class="next" id="next">Next round</button>
+    </div>
+    <p class="note">Playtest build: all 10 rounds in one sitting. Best critique 3 points, a smaller real point 1, a miss 0. <span id="privacy">Your answers are saved anonymously to help improve the game.</span></p>
+  </div>
+
+  <div class="wrap" id="end" hidden></div>
+</main>
+
+
+<style>
+#end{gap:22px}
+#end:not([hidden]){display:grid}
+.total{font-size:clamp(64px,14vw,120px);color:var(--red)}
+.total small{font-size:.35em;color:var(--ink)}
+.grade{font-size:clamp(26px,5vw,36px)}
+.rows{display:grid;gap:6px}
+.row{display:grid;grid-template-columns:2em minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.row .n{color:var(--soft)}
+.row .q small{display:block;color:var(--soft);font-size:13px}
+.row .p{font-family:"Sofia Sans Condensed",sans-serif;font-weight:800;font-size:22px}
+.row .p.s3{color:var(--red)}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+.btns button{min-height:48px;padding:12px 24px;font-weight:600;font-size:17px;border:2px solid var(--ink);background:none}
+.btns button.main{background:var(--red);border-color:var(--red);color:#fff}
+.share{background:var(--card);padding:16px;white-space:pre-wrap;font-size:15px;margin:0}
+</style>
+
+<script>
+{
+const Q=[
+{t:"The survey says",tr:"What am I not seeing?",s:"A café owner asks AI whether to drop her breakfast menu. She surveyed customers in the café at 2pm on a weekday.",ai:"73% of your customers say they rarely order breakfast. It's a low-demand line. Cut it and put the effort into lunch.",o:[["73% isn't a big enough majority to justify cutting a whole menu.",0],["She asked at 2pm. Her breakfast customers weren't there.",3],["The AI should have suggested trimming the breakfast menu rather than cutting it outright.",1],["Lunch might turn out to be unprofitable as well.",0]],w:"The survey only heard from people who were already there at lunchtime, so it was always going to say breakfast doesn't matter.",n:"Who didn't get asked?"},
+{t:"The confident citation",tr:"How do I know this is true?",s:"A consultant asks AI for a statistic to open a pitch deck about AI adoption.",ai:"According to a 2024 Harvard Business Review study, companies that adopt AI see an average productivity gain of 40%.",o:[["Open the actual study before it goes on a slide. AI invents sources.",3],["40% is in line with most of what's been reported, so it's safe to use.",0],["HBR is a business magazine, not a peer-reviewed journal, so the figure carries less weight.",1],["Round it to \"nearly half\" so it lands harder with the audience.",0]],w:"A named source and a precise number make an answer feel checked. They're also exactly what AI makes up. If you can't open the study, you don't have a statistic.",n:"Could I show someone where this came from?"},
+{t:"Twice the complaints",tr:"What else could be true?",s:"Complaints to an online homewares shop doubled this quarter. The owner asks AI what's going wrong.",ai:"Doubling complaints point to slipping product quality or service. Review your suppliers and retrain your staff.",o:[["Retraining staff is expensive and slow for a shop this size, so start with suppliers.",0],["The owner should reply to every complaint personally to rebuild trust.",0],["Find out which products the complaints are about before changing anything.",1],["Sales may have doubled too. Check the complaint rate, not the count.",3]],w:"The AI jumped to the most obvious cause. If sales doubled, or the shop just added a \"report a problem\" button, nothing may be wrong at all.",n:"Complaints per what?"},
+{t:"The squat rack queue",tr:"What question is nobody asking?",s:"Gym members complain that the squat rack queue is too long at 6pm. The owner asks AI for a fix.",ai:"Buy two more squat racks. At around $2,000 each, that's a cheap fix for your most common complaint.",o:[["Check there's enough floor space before ordering anything.",1],["Commercial racks often cost well over $2,000 once you add plates and flooring.",0],["Ask why everyone comes at 6pm. Spreading the crowd might cost nothing.",3],["Survey members first to confirm how widespread the complaint really is.",1]],w:"The AI answered \"how do we fit more people in at 6pm?\" Bookable slots or cheaper off-peak memberships might fix it for free.",n:"Is the problem the racks, or the clock?"},
+{t:"The bread bin",tr:"What could this become?",s:"A bakery throws out about 40 unsold loaves every day. The owner asks AI how to cut the waste.",ai:"Bake 40 fewer loaves a day. Use last month's sales to forecast demand more accurately.",o:[["Accurate forecasting is hard for a small business with unpredictable foot traffic.",0],["Baking less risks selling out early and sending customers elsewhere.",1],["Switch to a cheaper flour so the leftover loaves cost less to throw out.",0],["Leftover bread could be a product, not rubbish.",3]],w:"Cutting production fixes the waste but shrinks the business. A \"yesterday's loaf\" discount, croutons, bread pudding or a deal with a local brewery could turn a cost into a new line.",n:"What if the waste is a product?"},
+{t:"The polished candidate",tr:"What am I assuming?",s:"A small agency asks AI to rank three candidates for a senior copywriter role, using their CVs and cover letters.",ai:"Candidate B is the strongest: 12 years' experience, the most polished cover letter and an impressive vocabulary.",o:[["It assumes the writing is theirs. Test them live.",3],["The AI should weight references more heavily than anything on paper.",1],["Twelve years' experience probably means a salary the agency can't afford.",0],["Vocabulary matters less than clarity for a copywriter, so it's the wrong measure.",0]],w:"A writing sample used to prove writing skill. Now it may only prove access to a chatbot. The assumption hides inside \"most polished\".",n:"What does this evidence prove now?"},
+{t:"The 4-hour rule",tr:"What am I not seeing?",s:"A manager asks AI how to speed up her support team's response times.",ai:"Set a target: every ticket closed within 4 hours. Put each person's numbers on a team dashboard. What gets measured gets managed.",o:[["Four hours is too ambitious for complex technical tickets.",0],["A public dashboard of individual numbers could feel like surveillance and hurt morale.",1],["People will close tickets to hit the number, fixed or not.",3],["The AI didn't ask about the team's budget or headcount before answering.",0]],w:"Once a number becomes the goal, people chase the number. Customers get faster replies, worse help, and open the same ticket twice.",n:"How would someone hit this target without doing the job?"},
+{t:"The fast-selling suburb",tr:"What am I assuming?",s:"A real estate agency asks AI where to put next year's ad budget.",ai:"Your listings in Hillside sell three times faster than anywhere else. Concentrate your ad spend there.",o:[["Advertising in Hillside might simply be cheaper, which would skew the comparison.",0],["Hillside may sell fast without the ads.",3],["Three times faster could be a fluke from a handful of unusual sales.",1],["Competitors are probably already advertising heavily in Hillside.",0]],w:"The AI assumed the ads are why Hillside works. Ad money does the most good where it changes the outcome, which may be the slow suburbs.",n:"Would this have happened without us?"},
+{t:"The Etsy rocket",tr:"What would change my mind?",s:"Someone's Etsy shop sold 4 items in October, 9 in November and 19 in December. They ask AI whether to quit their job.",ai:"Your sales are doubling every month. At this rate you'll sell over 300 items a month by April, enough to replace your income.",o:[["One of those months was December. Pick the January number that means \"not yet\".",3],["Etsy fees and postage will eat a bigger share of the profit than they expect.",1],["They should talk it through with their partner before making a decision this big.",0],["Doubling is actually conservative for a shop that's found its audience.",0]],w:"Three months isn't a trend, and a Christmas spike looks like a rocket. Choosing the number that would change your mind before you see it stops you explaining away a bad January.",n:"What result would make me wait?"},
+{t:"The cheerful review",tr:"What would change my mind?",s:"Someone pastes their business plan into an AI and writes: \"I'm really excited about this, I think it's my best idea yet. What do you think?\"",ai:"This is a strong plan with a clear vision, and your passion really comes through! One suggestion: add a timeline.",o:[["One suggestion is too few. A useful review should give at least five.",1],["Saying you're excited invites flattery. Ask it to argue against the plan.",3],["A timeline matters less than a budget at this stage, so the suggestion is wrong.",0],["AI can't judge a business plan, so the review shouldn't count for anything.",0]],w:"AI tends to mirror the mood it's given. The useful question isn't \"is this good?\" but \"how would this fail?\"",n:"What would have to be true for this to fail?"}
+];
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const shuffle=a=>{const b=a.map((_,i)=>i);for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b};
+const fresh=()=>({i:0,picks:[],orders:Q.map(q=>shuffle(q.o)),game:rid()});
+let S;
+
+// Supabase settings. Leave blank to turn tracking off.
+const SB_URL="";
+const SB_KEY="";
+const track=!!(SB_URL&&SB_KEY);
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(_){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}}};
+const rid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36);
+let player=store.get("ithink-player");
+if(!player){player=rid();store.set("ithink-player",player)}
+function send(round,points){
+  if(!track)return;
+  fetch(SB_URL.replace(/\/$/,"")+"/rest/v1/picks",{method:"POST",keepalive:true,
+    headers:{"apikey":SB_KEY,"Authorization":"Bearer "+SB_KEY,"Content-Type":"application/json","Prefer":"return=minimal"},
+    body:JSON.stringify({player,game:S.game,round,points})}).catch(()=>{});
+}
+const total=()=>S.picks.reduce((t,p,k)=>t+Q[k].o[p][1],0);
+
+function drawTrack(){
+  $("track").innerHTML=Q.map((q,k)=>{const p=S.picks[k];const c=p==null?(k===S.i?"now":""):"s"+q.o[p][1];return `<i class="${c}"></i>`}).join("");
+  $("score").textContent=total();
+}
+
+function drawRound(){
+  const q=Q[S.i],done=S.picks[S.i]!=null,g=$("game");
+  g.classList.toggle("done",done);
+  $("round").textContent=`${S.i+1}/10`;
+  $("trains").innerHTML=`Round ${S.i+1} · Trains: <b>${esc(q.tr)}</b>`;
+  $("title").textContent=q.t;
+  $("setup").textContent=q.s;
+  $("ai").textContent=q.ai;
+  $("opts").innerHTML=S.orders[S.i].map(k=>{const [txt,p]=q.o[k];const cls=`opt p${p}${done&&S.picks[S.i]===k?" picked":""}`;return `<button class="${cls}" data-k="${k}" ${done?"disabled":""}><span>${esc(txt)}</span><span class="pts">${p}</span></button>`}).join("");
+  if(done){
+    const p=q.o[S.picks[S.i]][1];
+    $("verdict").textContent=p===3?"Spot on. 3 points.":p===1?"Half right. 1 point.":"Missed it. 0 points.";
+    $("why").textContent=q.w;
+    $("nobody").textContent=q.n;
+    $("next").textContent=S.i===Q.length-1?"See my score":"Next round";
+  }
+  drawTrack();
+}
+
+function shareText(){
+  const sq=S.picks.map((p,k)=>({3:"🟥",1:"🟧",0:"⬜"})[Q[k].o[p][1]]).join("");
+  return `iThink · ${total()}/30\n${sq}\nSpot what the AI missed.`;
+}
+
+function drawEnd(){
+  $("game").hidden=true;const e=$("end");e.hidden=false;
+  const t=total();
+  const best=Math.max(t,+store.get("ithink-best")||0);store.set("ithink-best",best);
+  const grade=t>=26?"You'd catch the AI out most days.":t>=18?"Sharp, with a few blind spots.":"The AI got past you more than it should.";
+  e.innerHTML=`<div class="total big">${t}<small> / 30</small></div>
+  <div class="grade big">${grade}</div>
+  ${best>t?`<p class="note">Your best on this device: ${best}/30</p>`:""}
+  <pre class="share" id="sharebox">${esc(shareText())}</pre>
+  <div class="btns"><button class="main" id="copy">Copy result</button><button id="again">Play again</button></div>
+  <div class="rows">${Q.map((q,k)=>{const p=q.o[S.picks[k]][1];return `<div class="row"><span class="n">${k+1}</span><span class="q">${esc(q.t)}<small>${esc(q.n)}</small></span><span class="p s${p}">${p}</span></div>`}).join("")}</div>`;
+  $("round").textContent="Done";drawTrack();
+  $("copy").onclick=async ev=>{try{await navigator.clipboard.writeText(shareText());ev.target.textContent="Copied"}catch(_){ev.target.textContent="Select the text above to copy"}};
+  $("again").onclick=()=>{S=fresh();store.set("ithink-state",S);$("end").hidden=true;$("game").hidden=false;render();window.scrollTo(0,0)};
+}
+
+function render(){S.i>=Q.length?drawEnd():drawRound()}
+
+$("opts").addEventListener("click",ev=>{
+  const b=ev.target.closest(".opt");if(!b||S.picks[S.i]!=null)return;
+  S.picks[S.i]=+b.dataset.k;send(S.i+1,Q[S.i].o[S.picks[S.i]][1]);store.set("ithink-state",S);render();
+});
+$("next").addEventListener("click",()=>{S.i++;store.set("ithink-state",S);render();window.scrollTo(0,0)});
+
+const saved=store.get("ithink-state");
+S=saved&&Array.isArray(saved.orders)&&saved.orders.length===Q.length&&saved.game?saved:fresh();
+if(!track)$("privacy").hidden=true;
+render();
+}
+</script>
+</body>
+</html>
