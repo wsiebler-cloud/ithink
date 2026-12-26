@@ -43,3 +43,7 @@ select count(*) as returning_players from (
   having count(distinct (created_at at time zone 'Australia/Melbourne')::date) > 1
 ) x;
 ```
+
+## Keeping Supabase awake
+
+`.github/workflows/supabase-ping.yml` runs a read-only query every day so the free Supabase project doesn't pause. It adds no rows. GitHub switches off scheduled jobs in a public repo after 60 days without a commit. If that happens, re-enable it under **Actions → Supabase daily ping**.
